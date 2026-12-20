@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>География Волгоградской области · 6 класс · практикум</title>
+<style>
+:root{--g1:#1b5e20;--g2:#2e7d32;--g3:#43a047;--g5:#e8f5e9;--ink:#1f2d1f;--muted:#5b6b5b;--bad:#c62828;--ok:#2e7d32;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#dfe9df;height:100vh;overflow:hidden}
+#map{position:absolute;inset:0;background:linear-gradient(135deg,#b9dcc0 0%,#d9ecd6 45%,#a9d3c9 100%)}
+#map iframe{display:block;width:100%;height:100%;border:0}
+#map .hint{position:absolute;left:24px;top:20px;background:rgba(255,255,255,.9);padding:10px 14px;border-radius:10px;font-size:14px;color:var(--g1);max-width:340px}
+#panel{position:fixed;top:0;right:0;height:100vh;width:min(480px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column;transition:transform .3s ease;z-index:10}
+#panel.collapsed{transform:translateX(100%)}
+#toggle{position:fixed;top:14px;right:14px;z-index:9;background:var(--g2);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;display:none}
+#panel.collapsed ~ #toggle{display:block}
+.tabbar{display:flex;gap:4px;background:var(--g5);padding:8px 8px 0;border-bottom:1px solid #c8e6c9;overflow-x:auto;flex-shrink:0}
+.tab{flex:0 0 auto;max-width:190px;padding:9px 12px;border-radius:10px 10px 0 0;background:#c8e6c9;color:var(--g1);font-size:13px;cursor:pointer;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.active{background:#fff;font-weight:700;box-shadow:inset 0 3px 0 var(--g3)}
+.tab:hover:not(.active){background:#b2dfb5}
+.tabbar .close{margin-left:auto;background:none;border:0;color:var(--g1);font-size:20px;cursor:pointer;padding:0 8px}
+.views{flex:1;overflow-y:auto;padding:18px 20px 40px}
+.view{display:none}.view.active{display:block}
+h1{font-size:20px;margin:4px 0 6px;color:var(--g1)}
+h2{font-size:16px;color:var(--g2);margin:22px 0 8px;border-bottom:2px solid var(--g5);padding-bottom:4px}
+h3{font-size:15px;color:var(--g1);margin:14px 0 6px}
+p,li{font-size:14px;line-height:1.55}
+.lead{color:var(--muted);font-size:13px;margin:0 0 12px}
+.task{border:1px solid #c8e6c9;border-radius:12px;padding:14px;margin:14px 0;background:#fbfef9}
+.task h3{margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:var(--g3);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px}
+.layers{background:var(--g5);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
+.q{font-size:14px;margin:8px 0}
+table.inp{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+table.inp th,table.inp td{border:1px solid #c8e6c9;padding:6px 8px;text-align:left;vertical-align:middle}
+table.inp th{background:var(--g5);color:var(--g1)}
+input[type=text],input[type=number],textarea,select{width:100%;padding:7px 9px;border:1.5px solid #a5d6a7;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--g3);box-shadow:0 0 0 3px #c8e6c9}
+input.ok,select.ok{border-color:var(--ok);background:#f1f8f1}
+input.bad,select.bad{border-color:var(--bad);background:#fdecea}
+textarea{min-height:64px;resize:vertical}
+.rowq{margin:10px 0}
+.rowq label{display:block;font-size:14px;margin:4px 0}
+.rowq input[type=radio]{accent-color:var(--g2);margin-right:6px}
+.open{background:#fffdf3;border:1px solid #e6d98c;border-radius:10px;padding:10px;margin:10px 0}
+.open .badge{background:#b59b1e}
+.btn{background:var(--g2);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;margin-top:8px}
+.btn:hover{background:var(--g1)}
+.score{display:inline-block;margin-left:10px;font-weight:700;font-size:14px}
+.score.ok{color:var(--ok)} .score.bad{color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin:4px 0}
+.todo{background:#fff3cd;border-radius:4px;padding:0 4px;font-size:13px}
+.ref{display:inline-block;margin:6px 6px 0 0;font-size:13px;color:var(--g2);background:var(--g5);border:1px solid #a5d6a7;padding:4px 10px;border-radius:999px;text-decoration:none;cursor:pointer}
+.ref:hover{background:#c8e6c9}
+.card{border-left:5px solid var(--g3);background:#fff;border-radius:10px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 6px rgba(27,94,32,.08)}
+.card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{background:#c8e6c9}100%{background:#fff}}
+.card h3{margin-top:0}
+.card svg{width:100%;height:auto;display:block;margin:8px 0;background:#f7fbf7;border-radius:8px}
+.cap{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.def{background:var(--g5);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
+.formula{background:#fff;border:1px dashed var(--g3);border-radius:8px;padding:8px;text-align:center;font-size:15px;margin:8px 0;color:var(--g1)}
+.fix{background:#fff3cd;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+.toc a{display:block;color:var(--g2);font-size:14px;padding:3px 0;cursor:pointer}
+
+/* Раскрывающиеся вкладки: оформление в стиле «Заданий по краеведению». */
+#map .hint{max-width:350px}
+#toggle{display:none!important}
+#rail{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:30}
+#rail .rail-tab{writing-mode:vertical-rl;background:#fff;color:var(--g1);border:1.5px solid var(--g2);border-radius:12px;padding:14px 9px;min-height:132px;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#rail .rail-tab .ico{writing-mode:horizontal-tb;font-size:16px;margin-bottom:6px}
+#rail .rail-tab[aria-pressed="true"]{background:var(--g5);color:var(--g1);border-width:3px}
+#panel{right:70px;width:min(480px,calc(100vw - 70px));transform:translateX(110%);transition:transform .25s ease;z-index:20}
+#panel.open{transform:translateX(0)}
+#panel.collapsed{transform:translateX(110%)}
+.tabbar{display:none}
+.drawer-head{padding:14px 14px 10px;border-bottom:1px solid #c8e6c9;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0}
+.drawer-head h2{margin:0;color:var(--g1);font-size:18px;border:0;padding:0}
+.drawer-head p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
+.drawer-head .close{border:0;background:#e8f5e9;border-radius:7px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer;color:var(--g1)}
+@media (max-width:700px){
+  #rail{top:auto;bottom:12px;left:12px;right:12px;transform:none;flex-direction:row;gap:0;padding:4px;background:#fff;border:1.5px solid var(--g2);border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.20)}
+  #rail .rail-tab{writing-mode:horizontal-tb;flex:1;min-height:62px;border:0;border-radius:13px;box-shadow:none;padding:6px 3px;font-size:11px;background:transparent;color:var(--g1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  #rail .rail-tab[aria-pressed="true"]{background:var(--g5);color:var(--g1);border:0;box-shadow:inset 0 0 0 1.5px var(--g2)}
+  #rail .rail-tab .ico{margin:0;font-size:18px;line-height:1}
+  #panel{left:0;right:0;top:auto;bottom:88px;width:auto;height:80vh;border-radius:16px 16px 0 0;transform:translateY(110%);box-shadow:0 -4px 14px rgba(0,0,0,.32)}
+  #panel.open,#panel.collapsed{transform:translateY(110%)}
+  #panel.open{transform:translateY(0)}
+}
+
+/* Служебные стикеры и временные пометки не показываются ученику. */
+.badge,.todo{display:none!important}
+.task h3{gap:0}
+.video-link{display:inline-flex;align-items:center;margin:8px 0 2px;color:var(--g1);font-size:13px;font-weight:600;text-decoration:none;border:1px solid #a5d6a7;border-radius:8px;padding:6px 9px;background:#f7fbf7}
+.video-link:hover{background:#e8f5e9}
+
+/* Скрытый редактор: вызывается тройным нажатием на заголовок панели. */
+#materialEditor{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.52);display:none;padding:14px}
+#materialEditor.open{display:block}
+.editor-box{height:100%;max-width:760px;margin:auto;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.editor-head{padding:12px 14px;border-bottom:1px solid #c8e6c9;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.editor-head h2{margin:0 auto 0 0;border:0;padding:0;color:var(--g1);font-size:17px}
+.editor-body{padding:14px;overflow-y:auto}
+.editor-note{font-size:12px;color:var(--muted);line-height:1.45;margin:0 0 12px}
+.editor-group{border:1px solid #c8e6c9;border-radius:10px;padding:10px 12px;margin:10px 0}
+.editor-group h3{margin:0 0 8px;font-size:14px;color:var(--g1)}
+.editor-group label{display:block;font-size:12px;color:var(--muted);margin:7px 0}
+.editor-group input,.editor-group textarea{width:100%;margin-top:3px;padding:7px 8px;border:1px solid #a5d6a7;border-radius:7px;font:inherit;color:var(--ink)}
+.editor-group textarea{min-height:54px}
+.editor-close{border:0;background:#e8f5e9;color:var(--g1);border-radius:8px;padding:9px 12px;cursor:pointer;font:600 13px "Segoe UI",Arial,sans-serif}
+
+/* ===== Визуальное обновление (расположение прежнее) ===== */
+:root{--g1:#14532d;--g2:#2e7d32;--g3:#4caf50;--g5:#eef7ef;--ink:#1d2a1f;--muted:#5f6f60}
+body{font-family:"Segoe UI",Inter,Roboto,system-ui,Arial,sans-serif;background:linear-gradient(160deg,#e9f3ea,#d4e8d8)}
+#map{background:radial-gradient(circle at 30% 25%,#cfeccf 0%,transparent 55%),linear-gradient(135deg,#b7dbbf 0%,#dcefd9 45%,#a6d2c6 100%)}
+/* Панель: при закрытии полностью скрыта, без теней и краёв */
+#panel{background:#fcfdfc;border-left:1px solid #d5e8d6}
+#panel:not(.open){visibility:hidden;box-shadow:none;transition:transform .25s ease,visibility 0s linear .25s}
+#panel.open{visibility:visible;transition:transform .25s ease,visibility 0s}
+.views{padding:22px 24px 48px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--g1);margin:2px 0 14px}
+h2{color:var(--g2);border-bottom:none;font-weight:700}
+p,li{font-size:14.5px;line-height:1.6}
+.task{background:#fff;border:1px solid #d7ead9;border-radius:16px;padding:18px 18px 16px;margin:16px 0;box-shadow:0 2px 10px rgba(20,83,45,.06)}
+.task h3{font-size:16px;color:var(--g1);margin:0 0 10px;padding-bottom:8px;border-bottom:1px dashed #cfe5d1}
+.layers{background:linear-gradient(90deg,#eef7ef,#f7fbf7);border-left:3px solid var(--g3);border-radius:10px;padding:10px 12px;font-size:13px;color:#2f3f30}
+.ref{background:#fff;border:1px solid #9fd3a3;color:var(--g1);font-weight:600;border-radius:999px;padding:5px 12px;box-shadow:0 1px 3px rgba(20,83,45,.08);transition:background .2s}
+.ref:hover{background:var(--g5)}
+table.inp{border:1px solid #cfe5d1;border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0}
+table.inp th,table.inp td{border:0;border-bottom:1px solid #e1efe2}
+table.inp th{background:#eef7ef;font-weight:700}
+input[type=text],input[type=number],textarea,select{border:1.5px solid #bfe0c3;border-radius:10px;padding:8px 10px;background:#fbfffb}
+.rowq label{padding:3px 0}
+.open{background:linear-gradient(180deg,#fffdf4,#fffbe8);border:1px solid #efe2a0;border-radius:12px;padding:12px 14px}
+.btn{border-radius:10px;padding:9px 16px;font-weight:600;box-shadow:0 2px 6px rgba(46,125,50,.25);transition:background .2s,box-shadow .2s}
+.btn:hover{box-shadow:0 4px 12px rgba(20,83,45,.3)}
+.score{font-size:14px}
+.card{background:#fff;border:1px solid #d7ead9;border-top:4px solid var(--g3);border-radius:14px;padding:16px 18px;margin:16px 0;box-shadow:0 2px 10px rgba(20,83,45,.06)}
+.card h3{font-size:16px;color:var(--g1)}
+.card svg{background:#f4faf4;border-radius:12px;padding:6px}
+.def{background:var(--g5);border-left:3px solid var(--g3);border-radius:10px;padding:10px 12px}
+.formula{background:#f7fcf7;border:1px dashed #7cc786;border-radius:10px;font-weight:600}
+.toc a{display:block;padding:9px 12px;border-radius:10px;background:#f7fbf7;margin:5px 0;border:1px solid #e0efe2;transition:background .2s}
+.toc a:hover{background:var(--g5)}
+.video-link{border-radius:999px;padding:6px 12px;background:#fff;border:1px solid #9fd3a3;box-shadow:0 1px 3px rgba(20,83,45,.08)}
+.drawer-head{background:linear-gradient(180deg,#f5fbf5,#fff);border-bottom:1px solid #d7ead9;padding:16px 16px 12px}
+.drawer-head h2{font-size:19px;color:var(--g1)}
+.tabbar{display:none}
+@media (min-width:701px){
+  #rail{gap:10px}
+  #rail .rail-tab{background:rgba(255,255,255,.97);border:1px solid #cfe5d1;border-radius:14px;box-shadow:0 6px 18px rgba(20,83,45,.16);touch-action:manipulation;transition:background .2s,color .2s}
+  #rail .rail-tab:hover{background:var(--g5)}
+  #rail .rail-tab[aria-pressed="true"]{background:var(--g2);color:#fff;border-color:var(--g2);border-width:1px}
+}
+@media (max-width:700px){
+  #rail .rail-tab{touch-action:manipulation}
+}
+.editor-box{border-radius:16px}
+.editor-group{border-radius:12px}
+
+/* Иконки меню из файлов */
+#rail .rail-tab .ico img{width:24px;height:24px;display:block;margin:0 auto}
+@media (max-width:700px){#rail .rail-tab .ico img{width:20px;height:20px}}
+@media (min-width:701px){#rail .rail-tab[aria-pressed="true"] .ico img{filter:invert(1)}}
+
+/* Только иконки в меню; значок рельефа крупнее остальных в 1.5 раза */
+@media (min-width:701px){#rail .rail-tab{min-height:0;padding:12px 10px}}
+#rail .rail-tab[data-tab="t2"] .ico img{width:36px;height:36px}
+@media (max-width:700px){#rail .rail-tab[data-tab="t2"] .ico img{width:30px;height:30px}}
+</style>
+</head>
+<body>
+
+<div id="map"><iframe src="volgograd-map.html" title="Карта Волгоградской области"></iframe></div>
+
+<nav id="rail" aria-label="Разделы практикума">
+  <button class="rail-tab" data-tab="t1" aria-pressed="false" onclick="showTab('t1')" aria-label="Координаты"><span class="ico"><img src="data:image/png;base64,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" alt=""></span></button>
+  <button class="rail-tab" data-tab="t2" aria-pressed="false" onclick="showTab('t2')" aria-label="Рельеф"><span class="ico"><img src="data:image/png;base64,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" alt=""></span></button>
+  <button class="rail-tab" data-tab="t3" aria-pressed="false" onclick="showTab('t3')" aria-label="Гидрография"><span class="ico"><img src="data:image/png;base64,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" alt=""></span></button>
+  <button class="rail-tab" data-tab="t4" aria-pressed="false" onclick="showTab('t4')" aria-label="Полевые работы"><span class="ico"><img src="data:image/png;base64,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" alt=""></span></button>
+  <button class="rail-tab" data-tab="ref" aria-pressed="false" onclick="onRefTap()" aria-label="Справочник"><span class="ico"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAE/UlEQVR42u2dTYgdRRDHf/ORFw3iKUQEjRBMDqsHUSJePKgHFU960IPRUwRdgreACHr14iko+AUS48WD4kGEqAdBAuYmigrm4hfKgoufMSt5M+Ohq3jtIujOm9fd01MFzSxv35vuqX9VddV0dxUYRaVi4PuV0gC6CfGwif285QrAnIQwD8G0SiQA4EbgdmANuNzThlxpDnwKnAB+E34G1YRKroeB09L5FNtZ4DIBoOjDwGUk/yjwFnBIBtMA7YSYfxG4Bvgc+Ayo5fn/F9VLMv9B4GWP8dUS9xwrdcLwq/v8uA+zSunwAPCSh3bFdKn05sEd/7DPxN0BTwF7BIASoyIEAOrz7gXuEyAq4/1yqtPn+4fFzezM/w8LgDL7gDf5GAUEQGmPSX5cAIwMgDwotaAp1HuUwgD4J2ksUUTo0wDwGHFB/u5WKPktcGkq5rdORPI/AR4FNlZsilTDrgBeAG6IrQmxAVBGP4l7pRvifXoBfC19vksCK1kp0MGAk7D2cchM0MLePwNcBXwXyATtB9aln3LKABReZH3c4oC4c0ETuM8qhXggFQAKpreSFgWAhvRf4gVd46gjqL1RBAA02Dklbc5iV0EqJlDN4EPSggRodUDmfwU8PAKhfB+4RWKTlYMQ0gce06vvYPNUHYjxLXAt8AbwumeCUmN6DRyRsWZjgnzpv1/aGKjMRQO2u6EqbSlqQBfaWzM3dIKBWOoHN4pcNWBMu+iCbTgLHYh9JJ5Qyl7QA8CtOXlBKk3fAncD5xOX/leBL3HbzVeuCWVAAH4fAfMB/pSxBvHUQgZi1+FWvk4lOhnr5HtExpplIPaEtCZR6a+mEIhViXtDTe6BWOpxQFDhiLEMaNvaQ9s5IwPAADAyAAwAIwPAADAyAAwAIwPAADAyAAwAIwPAADAAjAwAA8DIADAAjAwAA8DIADAAjAyAEVLvbeyhzgfkTK3w8XxKAOj285r8tyLOcOcJ3mGRFDAaAJr/wd/g+ivD5ZguEgG0867ncMmmvmFxFiIKAJ3HoDO4E/EfA98z3HmAFOesTU84dixo9cDM/wN4HHfOamrOTC8trwdifieT0F0i/XrfecZML7zn721ihwCgFZu/LszfDfwl/7sNlxx1xnhrDSiDVcu3RMMvxBiMAnZcBrQl1zOeR1AAVwIfkG/pqn3btIBYGqDewCssjnXWwEngDjFLubihqgE/D+hULA2AFi07KwOcizk6JmYox0i7BX4ZKshcFoBKpHzT+2yOS09mFMiv9o+d2gG8wBowx+Xi3w/8KJ/tBh7xvJ5czJDmmd7CnfbfSgGABtgF3ClR7y5cccs14LGMBfdtAWDpfBLLAqDSfRR41hvUOq666DHRjllmXtBgb3iLHoDNhbEnWKQiroAXcVUw/Ch4hiv1OiOP19JayvEckfJd6GR7j+d2+tenve/OyHfBR8v21gTOwq4d7cOV8G69MF3XAN4Erp+gQxOsprwWc34Nl2N57pkdzbFzEfhQ2g+km55mCKZv4NIdtwRK8qT1vg7isks1nvT75mhK7bS440FqyuuK10+4xZZ7t0m/1oVpt5moXFuDKwj0BQFrymtSo5PAJcBzci+/FIkvDV3GJkhjob0xvaKbgfcmaHq0bUq8U+zU8ysGAkGl/ibcIswaruJ2zvuOVKs3gOcl8IyWEzt0Ic5Ju6H/BUSZud3/Nx62WHn3cdLfMVh4ZDsRjWAAAAAASUVORK5CYII=" alt=""></span></button>
+</nav>
+
+<aside id="panel" aria-hidden="true">
+  <nav class="tabbar">
+    <button class="tab active" data-tab="t1" onclick="showTab('t1')">Раздел I · Географические координаты</button>
+    <button class="tab" data-tab="t2" onclick="showTab('t2')">Раздел II · Рельеф</button>
+    <button class="tab" data-tab="t3" onclick="showTab('t3')">Раздел III · Гидрография</button>
+    <button class="tab" data-tab="t4" onclick="showTab('t4')">Раздел IV · Полевые работы</button>
+    <button class="tab" data-tab="ref" onclick="showTab('ref')">Справочник</button>
+    <button class="close" onclick="togglePanel()" title="Свернуть">×</button>
+  </nav>
+
+  <header class="drawer-head">
+    <div><h2 id="drawerTitle">Географический практикум</h2></div>
+    <button class="close" onclick="togglePanel()" aria-label="Закрыть">✕</button>
+  </header>
+
+  <div class="views">
+
+<!-- ================= РАЗДЕЛ I ================= -->
+<section id="t1" class="view active">
+  <h1>Раздел I. Географические координаты</h1>
+  <div class="layers"><b>Используемые слои:</b> Граница Волгоградской области · Города Волгоградской области · Центры районов · Реки · Озёра · Градусная сетка </div>
+  <p class="q">Перед началом работы изучите теоретический материал: <a class="ref" onclick="openRef('ref-coords')">📖 Координаты</a> <a class="ref" onclick="openRef('ref-minutes')">📖 Минуты и секунды</a> <a class="ref" onclick="openRef('ref-position')">📖 Положение области</a></p>
+  
+
+  <div class="task">
+    <h3>Задание 1 </h3>
+    <p class="q"> В панели слоёв найдите раздел «АТД». Включите слой «Города Волгоградской области» и слой «Градусная сетка». Найдите город Волгоград. Определите его географическую широту и долготу. Запишите свои значения. Повторите действия для городов Волжский и Михайловка.</p>
+    <a class="ref" onclick="openRef('ref-coords')">📖 Координаты</a>
+    <table class="inp">
+      <tr><th>Географический объект</th><th>Географическая широта</th><th>Географическая долгота</th></tr>
+      <tr><td>Волгоград</td><td><input type="text" data-type="coord" data-target="48.72" data-tol="0.3"></td><td><input type="text" data-type="coord" data-target="44.52" data-tol="0.3"></td></tr>
+      <tr><td>Волжский</td><td><input type="text" data-type="coord" data-target="48.78" data-tol="0.3"></td><td><input type="text" data-type="coord" data-target="44.78" data-tol="0.3"></td></tr>
+      <tr><td>Михайловка</td><td><input type="text" data-type="coord" data-target="50.07" data-tol="0.3"></td><td><input type="text" data-type="coord" data-target="43.23" data-tol="0.3"></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+  </div>
+
+  <div class="task">
+    <h3>Задание 2 </h3>
+    <p class="q">Вам предоставлены координаты нескольких географических точек. Найдите соответствующее положение на карте, определите ближайший географический объект, установите, к какому типу объектов он относится, и запишите его название.</p>
+    <a class="ref" onclick="openRef('ref-coords')">📖 Координаты</a>
+    <table class="inp">
+      <tr><th>Точка</th><th>Широта</th><th>Долгота</th><th>Тип объекта</th><th>Название</th></tr>
+      <tr><td>А</td><td>48°43′ с. ш.</td><td>44°30′ в. д.</td>
+        <td><select data-type="choice" data-correct="0"><option value="">—</option><option>город</option><option>озеро</option><option>водохранилище</option></select></td>
+        <td><input type="text" data-type="text" data-keys="волгоград"></td></tr>
+      <tr><td>Б</td><td>48°48′ с. ш.</td><td>44°46′ в. д.</td>
+        <td><select data-type="choice" data-correct="0"><option value="">—</option><option>город</option><option>озеро</option><option>водохранилище</option></select></td>
+        <td><input type="text" data-type="text" data-keys="волжск"></td></tr>
+      <tr><td>В</td><td>50°04′ с. ш.</td><td>43°14′ в. д.</td>
+        <td><select data-type="choice" data-correct="0"><option value="">—</option><option>город</option><option>озеро</option><option>водохранилище</option></select></td>
+        <td><input type="text" data-type="text" data-keys="михайловк"></td></tr>
+      <tr><td>Г</td><td>49°08′ с. ш.</td><td>46°40′ в. д.</td>
+        <td><select data-type="choice" data-correct="1"><option value="">—</option><option>город</option><option>озеро</option><option>водохранилище</option></select></td>
+        <td><input type="text" data-type="text" data-keys="эльтон"></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    
+  </div>
+
+  <div class="task">
+    <h3>Задание 3 </h3>
+    <p class="q">Найдите на карте два объекта, координаты которых были определены ранее, или выберите дополнительные интересующие вас объекты. Необходимо рассчитать расстояние между ними.</p>
+    <a class="ref" onclick="openRef('ref-dist')">📖 Расстояние по прямой</a>
+    <a class="ref" onclick="openRef('ref-degree')">📖 Длина градуса долготы</a>
+    <div class="rowq">Объекты :
+      <input type="text" data-type="text" data-keys="^" style="display:none"><input type="text"></div>
+    <div class="rowq">Длина 1° долготы на широте Волгограда, км:
+      <input type="text" data-type="num" data-min="70" data-max="76"></div>
+    <div class="rowq">Расстояние Волгоград — Михайловка по прямой, км:
+      <input type="text" data-type="num" data-min="150" data-max="200"></div>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+  </div>
+
+  <div class="task open">
+    <h3>Задание 4 </h3>
+    <p class="q">Воспользуйтесь 2ГИС или Яндекс Картами и постройте маршрут из одного города в другой по автодорогам.</p>
+    <p class="q">Ответьте на вопросы: Почему данные расстояния не равны? Какие географические особенности местности препятствуют сокращению пути?</p>
+    <textarea></textarea>
+  </div>
+
+  <div class="task">
+    <h3>Задание 5 </h3>
+    <p class="q">Включите слой «Граница Волгоградской области». Определите протяжённость области с севера на юг и с запада на восток. Рассчитайте приблизительную площадь территории по справочным данным и сравните с официальной площадью области.</p>
+    <a class="ref" onclick="openRef('ref-dist')">📖 Расстояние по прямой</a>
+    <div class="rowq">Протяжённость с севера на юг, км:
+      <input type="text" data-type="num" data-min="380" data-max="520"></div>
+    <div class="rowq">Протяжённость с запада на восток, км:
+      <input type="text" data-type="num" data-min="350" data-max="560"></div>
+    <div class="rowq">Площадь по справочным данным, тыс. км²:
+      <input type="text" data-type="num" data-min="100" data-max="125"></div>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+  </div>
+</section>
+
+<!-- ================= РАЗДЕЛ II ================= -->
+<section id="t2" class="view">
+  <h1>Раздел II. Рельеф</h1>
+  <div class="layers"><b>Используемые слои:</b> Рельеф · Граница Волгоградской области · Реки · Максимальная и минимальная высоты · Границы муниципальных районов · Города Волгоградской области · Центры районов · Основная спутниковая подложка · Пески с атрибутами.</div>
+
+  <div class="task">
+    <h3>Задание 1 </h3>
+    <p class="q">Изучите понятия: равнина, возвышенность, низменность, речная долина, овраг, балка, абсолютная высота. Посмотрите видео о формировании рельефа Волгоградской области.</p>
+    <a class="ref" onclick="openRef('ref-relief-basic')">📖 Понятия рельефа</a>
+    <a class="ref" onclick="openRef('ref-forms')">📖 Формы рельефа</a>
+    <div class="rowq"><b>Абсолютная высота — это:</b>
+      <label><input type="radio" name="r1" value="0" data-type="radio" data-correct="0"> высота над уровнем моря</label>
+      <label><input type="radio" name="r1" value="1" data-type="radio" data-correct="0"> высота над соседним понижением</label>
+      <label><input type="radio" name="r1" value="2" data-type="radio" data-correct="0"> глубина оврага</label></div>
+    <div class="rowq"><b>Низменность — это:</b>
+      <label><input type="radio" name="r2" value="0" data-type="radio" data-correct="1"> поднятый участок суши</label>
+      <label><input type="radio" name="r2" value="1" data-type="radio" data-correct="1"> участок суши с пониженной поверхностью</label>
+      <label><input type="radio" name="r2" value="2" data-type="radio" data-correct="1"> водоём в степи</label></div>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    <div class="open"> Какие процессы формируют рельеф? Как вода и ветер изменяют поверхность Земли? Почему на равнинах встречаются перепады высот? <textarea></textarea></div>
+  </div>
+
+  <div class="task">
+    <h3>Задание 2 </h3>
+    <p class="q">Включите слои рельефа, рек и границы области. Найдите основные возвышенности и низменности, определите расположение крупных речных долин, найдите наиболее высокие и низкие участки.</p>
+    <a class="ref" onclick="openRef('ref-forms')">📖 Формы рельефа</a>
+    <div class="open"> Опишите рельеф области по плану: общий характер поверхности; основные возвышенности и низменности; крупные речные долины; направления изменения высот. <textarea style="min-height:100px"></textarea></div>
+    <div class="open"> Почему чередуются возвышенные и пониженные участки? Как реки и ветер формируют рельеф? Почему одни песчаные массивы закреплены растительностью, а другие остаются подвижными? <textarea></textarea></div>
+  </div>
+
+  <div class="task">
+    <h3>Задание 3 </h3>
+    <p class="q">Откройте интерактивную карту. Перейдите в группу «Рельеф». Найдите точку с максимальной абсолютной высотой на основе окраски и включите слой «Максимальная и минимальная высоты». Запишите её значение. Найдите точку с минимальной абсолютной высотой и запишите её значение. Определите, в пределах каких географических объектов расположены эти точки.</p>
+    <a class="ref" onclick="openRef('ref-relief-basic')">📖 Понятия рельефа</a>
+    <table class="inp">
+      <tr><th>Характеристика</th><th>Значение</th></tr>
+      <tr><td>Максимальная высота, м</td><td><input type="text" data-type="num" data-min="250" data-max="300"></td></tr>
+      <tr><td>Минимальная высота, м</td><td><input type="text" data-type="num" data-min="-40" data-max="-5"></td></tr>
+      <tr><td>Разница высот, м</td><td><input type="text" data-type="num" data-min="280" data-max="340"></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    
+  </div>
+
+  <div class="task">
+    <h3>Задание 4 </h3>
+    <p class="q">Рассмотрите окружающую территорию Донско-Медведицкой возвышенности. Определите приблизительную протяжённость возвышенности в границах области и направление её простирания (широтное или меридиональное, с указанием сторон света). Включите слой «Центры районов» (группа «АТД»). Найдите ближайший к точке максимальной высоты город и населённый пункт.</p>
+    <a class="ref" onclick="openRef('ref-forms')">📖 Формы рельефа</a>
+    <a class="ref" onclick="openRef('ref-relief-basic')">📖 Понятия рельефа</a>
+    <div class="open">
+      <p class="q">Вычислите, на каком расстоянии находится населённый пункт. Расположен ли он на возвышенности или в понижении? Как рельеф мог повлиять на выбор места для строительства? Почему жители выбрали именно это место? Обоснуйте ответ географическими особенностями территории.</p>
+      <textarea style="min-height:110px"></textarea></div>
+  </div>
+
+  <div class="task">
+    <h3>Задание 5 </h3>
+    <p class="q">На время исследования оставьте спутниковую подложку основным фоном, отключив другие тематические слои.</p>
+    <a class="ref" onclick="openRef('ref-sand')">📖 Пески и эоловые процессы</a>
+    <p class="q"><b>5.1. Голубинские пески.</b> Откройте спутниковую подложку, затем включите слой «Пески с атрибутами». Найдите Голубинские пески, увеличьте масштаб, рассмотрите форму массива и участки с выраженными песчаными грядами. Определите направление их простирания.</p>
+    <div class="open"> Где расположены Голубинские пески (форма рельефа, район)? Какие формы поверхности можно различить на спутниковом снимке? Чем песчаные гряды отличаются от окружающей поверхности? Какие процессы привели к формированию этих форм? <textarea></textarea></div>
+
+    <p class="q"><b>5.2. Растения песчаных массивов.</b> Найдите в интернете информацию о растениях, произрастающих на песках Волгоградской области. Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>Растение</th><th>Приспособление к песчаной среде</th><th>Значение</th></tr>
+      <tr><td><textarea style="min-height:40px"></textarea></td><td><textarea style="min-height:40px"></textarea></td><td><textarea style="min-height:40px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:40px"></textarea></td><td><textarea style="min-height:40px"></textarea></td><td><textarea style="min-height:40px"></textarea></td></tr>
+    </table>
+    
+
+    <p class="q"><b>5.3. Воропаевские сосны.</b> Изучите историю появления сосновых насаждений.</p>
+    <div class="open"> Почему сосны выращивали именно на этой территории? Какую роль выполняли лесонасаждения? Как корни деревьев влияют на закрепление песков? <textarea></textarea></div>
+  </div>
+</section>
+
+<!-- ================= РАЗДЕЛ III ================= -->
+<section id="t3" class="view">
+  <h1>Раздел III. Гидрография Волгоградской области</h1>
+
+  <div class="task">
+    <h3>Задание 1 </h3>
+    <div class="layers"><b>Используемые слои:</b> Реки · р. Волга в границах области · р. Ахтуба в границах области · р. Иловля в границах области · р. Дон в границах области · р. Хопёр в границах области · Рельеф.</div>
+    <a class="ref" onclick="openRef('ref-rivers')">📖 Реки: исток, устье, приток</a>
+    <p class="q"><b>Практическая часть.</b> Откройте группу «Водные ресурсы», включите слой «Реки». Найдите Волгу и Дон, а также наибольшие притоки этих рек. Назовите не менее 7 рек.</p>
+    <div class="rowq"><textarea data-type="list" data-min-items="7"></textarea></div>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    <p class="q"><b>3. Исследование истоков.</b> Найдите начало р.Бузулук на карте. Переключитесь на спутниковую подложку, увеличьте масштаб в районе истока, рассмотрите окружающую территорию.</p>
+    <div class="open"> Находится ли исток на возвышенности, равнине или в другой форме рельефа? Почему многие реки начинаются на возвышенных участках? <textarea></textarea></div>
+  </div>
+
+  <div class="task">
+    <h3>Задание 2 </h3>
+    <div class="layers"><b>Используемые слои:</b> Морские бассейны речного стока (группа «Водные ресурсы»).</div>
+    <p class="q">Распределите реки по бассейнам стока.</p>
+    <a class="ref" onclick="openRef('ref-basins')">📖 Речные и морские бассейны</a>
+    <table class="inp">
+      <tr><th>Река</th><th>Морской бассейн</th></tr>
+      <tr><td>Волга</td><td><select data-type="choice" data-correct="0"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+      <tr><td>Дон</td><td><select data-type="choice" data-correct="1"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+      <tr><td>Хопёр</td><td><select data-type="choice" data-correct="1"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+      <tr><td>Медведица</td><td><select data-type="choice" data-correct="1"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+      <tr><td>Ахтуба</td><td><select data-type="choice" data-correct="0"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+      <tr><td>Иловля</td><td><select data-type="choice" data-correct="0"><option value="">—</option><option>Каспийский</option><option>Азовский</option></select></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    <div class="open"> Объясните, почему реки Волгоградской области относятся к разным морским бассейнам. <textarea></textarea></div>
+  </div>
+
+  <div class="task">
+    <h3>Задание 3 </h3>
+    <p class="q">Соотнесите утверждения с реками, к которым они относится.</p>
+    <table class="inp">
+      <tr><th>Утверждение</th><th>Река</th></tr>
+      <tr><td>Крупнейшая река области</td><td><select data-type="choice" data-correct="0"><option value="">—</option><option>Волга</option><option>Дон</option><option>Хопёр</option><option>Медведица</option></select></td></tr>
+      <tr><td>Относится к бассейну Азовского моря</td><td><select data-type="choice" data-correct="1"><option value="">—</option><option>Волга</option><option>Дон</option><option>Хопёр</option><option>Медведица</option></select></td></tr>
+      <tr><td>Является левым притоком Дона</td><td><select data-type="choice" data-correct="2"><option value="">—</option><option>Волга</option><option>Дон</option><option>Хопёр</option><option>Медведица</option></select></td></tr>
+      <tr><td>Имеет важное значение для судоходства</td><td><select data-type="choice" data-correct="0"><option value="">—</option><option>Волга</option><option>Дон</option><option>Хопёр</option><option>Медведица</option></select></td></tr>
+    </table>
+    
+    <p class="q">После выполнения заполните таблицу:</p>
+    <table class="inp">
+      <tr><th>Характеристика</th><th>Волга</th><th>Дон</th><th>Хопёр</th><th>Медведица</th></tr>
+      <tr><td>Исток</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Направление течения</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Устье</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Морской бассейн</td><td><input type="text" data-type="text" data-keys="каспийск"></td><td><input type="text" data-type="text" data-keys="азовск"></td><td><input type="text" data-type="text" data-keys="азовск"></td><td><input type="text" data-type="text" data-keys="азовск"></td></tr>
+      <tr><td>Притоки</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Особенности реки</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+  </div>
+
+  <div class="task">
+    <h3>Задание 4 </h3>
+    <p class="q">Изучите Волго-Донской канал, принцип его работы, значение водохранилищ и изменения рек в результате хозяйственной деятельности человека.</p>
+    <div class="layers"><b>Используемые слои:</b> Волга · Дон · Реки · Озёра (включают водохранидища) · Спутниковая подложка.</div>
+    <a class="ref" onclick="openRef('ref-canal')">📖 Канал, водохранилище, шлюз</a>
+    <p class="q"><b>4.1. Волго-Донской канал.</b> Обратитесь к слою Реки. Найдите линейный объект Волго-Донской канал. Найдите Цимлянское и Волгоградское водохранилища и рассмотрите их территорию на спутниковом снимке.</p>
+    <div class="rowq">Какие две реки соединяет канал? Почему возникла необходимость соединить эти реки? Какое значение канал имеет для транспорта? Какую роль в его работе играют шлюзы? <textarea></textarea></div>
+
+    <p class="q"><b>4.2. Как работает шлюз?</b> Посмотрите видеоматериал о работе судоходного шлюза.</p>
+    <div class="rowq">Почему судно не может самостоятельно преодолеть перепад высот?
+      <select data-type="choice" data-correct="1"><option value="">—</option><option>судно слишком тяжёлое</option><option>шлюз меняет уровень воды, и судно поднимается или опускается</option><option>река течёт в одну сторону</option></select></div>
+    <div class="open"> Что происходит с уровнем воды в шлюзовой камере? Как судно перемещается на другой уровень? Почему для работы канала необходима последовательность шлюзов? <textarea></textarea></div>
+
+    <p class="q"><b>4.3. Изменение рек после строительства водохранилищ.</b> Посмотрите видеосюжет о строительстве Волгоградского и Цимлянского водохранилищ.</p>
+    <div class="open"> Как изменилось русло Волги после создания водохранилища? Как изменился Дон после создания Цимлянского водохранилища? Какие территории оказались затоплены? Как изменились условия судоходства? Как водохранилища повлияли на хозяйство области? <textarea style="min-height:100px"></textarea></div>
+
+    <p class="q"><b>4.4. Задание на размышление.</b> Можно ли считать строительство водохранилищ исключительно положительным изменением природы?</p>
+    <div class="open"> Запишите два положительных последствия и два отрицательных. Обоснуйте свою точку зрения. <textarea style="min-height:100px"></textarea></div>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+  </div>
+
+  <div class="task">
+    <h3>Задание 5 </h3>
+    <div class="layers"><b>Используемые слои:</b> Солёные озёра · Озёра · Реки · Рельеф · Спутниковая подложка.</div>
+    <a class="ref" onclick="openRef('ref-elton')">📖 Бессточные солёные озёра и Эльтон</a>
+    <p class="q"><b>5.1. Солёные озёра.</b> Откройте группу «Водные ресурсы», включите слой «Солёные озёра». Найдите озеро Эльтон. Переключитесь на спутниковую подложку, рассмотрите форму котловины и береговую линию.</p>
+    <p class="q"><b>5.2. Исследование озера Эльтон.</b> 
+    <table class="inp">
+      <tr><th>Вопрос</th><th>Ответ</th></tr>
+      <tr><td>В какой части области расположено озеро?</td><td><select data-type="choice" data-correct="1"><option value="">—</option><option>северной</option><option>юго-восточной</option><option>западной</option></select></td></tr>
+      <tr><td>Примерная абсолютная высота, м </td><td><input type="text" data-type="num" data-min="-25" data-max="-5"></td></tr>
+    </table>
+    <button class="btn" onclick="checkTask(this)">Проверить</button><span class="score"></span>
+    <div class="open"> Какова форма озёрной котловины? Есть ли у озера постоянный поверхностный сток? Какие водотоки подходят к озеру? Как выглядит береговая линия на спутниковом снимке? Почему Эльтон относится к мелководным озёрам? <textarea></textarea></div>
+
+    <p class="q"><b>5.3. Условия образования солёных озёр.</b> Посмотрите видеоматериал или прочитайте справочный текст.</p>
+    <div class="open"> Почему вода в озере Эльтон солёная? Какую роль играет испарение? Почему в бессточных озёрах накапливаются соли? Как климат области влияет на водный режим озера? Какую роль играют подземные воды? <textarea></textarea></div>
+
+    <p class="q"><b>5.4. Чем знаменит Эльтон?</b> Изучите природные и рекреационные особенности озера: рапа, лечебные грязи, минеральный состав, туристическое значение, природоохранный статус.</p>
+    <div class="open"> Почему Эльтон привлекает туристов? Что такое рапа? Почему озеро используют в лечебно-оздоровительных целях? Какие природные особенности нужно учитывать при посещении? Почему важно сохранять природный комплекс озера? <textarea></textarea></div>
+
+    <p class="q"><b>5.6. Итоговая работа.</b> Составьте географический паспорт озера Эльтон.</p>
+    <table class="inp">
+      <tr><th>Характеристика</th><th>Описание</th></tr>
+      <tr><td>Географическое положение</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Абсолютная высота</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Тип озера</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Солёность</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Особенности котловины</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Условия образования</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Рекреационное значение</td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Природоохранное значение</td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    
+  </div>
+</section>
+
+
+<!-- ================= РАЗДЕЛ IV ================= -->
+<section id="t4" class="view">
+  <h1><img src="data:image/png;base64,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" alt="" style="width:28px;height:28px;vertical-align:-6px;margin-right:6px">Раздел IV. Полевые практические работы</h1>
+  <p class="lead">Полевые задания предназначены для выполнения непосредственно на местности. Они связаны с интерактивной картой: ученик заранее изучает участок, выполняет наблюдения, а затем загружает результаты.</p>
+  <div class="def"><b>Что взять с собой:</b> компас, блокнот и ручку, рулетку или шнур с метками, телефон для фотографий, карту или экран с картой участка. Работайте группами по 2–3 человека и не выходите за пределы согласованного участка.</div>
+
+  <div class="task">
+    <h3>Практическая работа 1. Ориентирование на местности</h3>
+    <p class="q"><b>Цель:</b> научиться находить стороны горизонта по компасу, местным признакам, звёздам и Солнцу.</p>
+    <p class="q"><b>Подготовка</b></p>
+    <ol>
+      <li>Повторите стороны горизонта и шкалу компаса: 0° — север, 90° — восток, 180° — юг, 270° — запад.</li>
+      <li>Выберите открытое место, с которого видны несколько ориентиров.</li>
+    </ol>
+    <p class="q"><b>Полевое исследование</b></p>
+    <ol>
+      <li>Положите компас горизонтально. Дождитесь, пока стрелка успокоится, и поверните корпус так, чтобы отметка 0° совпала с северным концом стрелки. Определите и запишите азимуты 2–3 ориентиров.</li>
+      <li>Определите стороны горизонта по местным признакам: мох и лишайники, годовые кольца срезанных пней, просеки, положение крон деревьев. Запомните: эти признаки могут обманывать.</li>
+      <li>Найдите направление на юг по Солнцу: в полдень тень от вертикального предмета указывает на север.</li>
+      <li>Найдите Полярную звезду по ковшу Большой Медведицы: продолжите линию через две крайние звёзды ковша примерно в пять его длин.</li>
+      <li>Сравните результаты всех способов с показаниями компаса.</li>
+    </ol>
+    <p class="q"><b>Итог.</b> Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>Способ</th><th>Какое направление показал</th><th>Отклонение от компаса</th></tr>
+      <tr><td>Компас</td><td><textarea style="min-height:36px"></textarea></td><td>—</td></tr>
+      <tr><td>Местные признаки</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Солнце (полдень)</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>Полярная звезда</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <p class="note">Компас может врать рядом с металлическими предметами, линиями электропередачи и на магнитных аномалиях. Не смотрите прямо на Солнце.</p>
+    <p class="q">Почему разные способы дают разные результаты? Сделайте вывод.</p>
+    <textarea></textarea>
+  </div>
+
+  <div class="task">
+    <h3>Практическая работа 2. Движение по азимуту на местности</h3>
+    <p class="q"><b>Цель:</b> научиться двигаться по заданному азимуту и связывать направление с местными объектами.</p>
+    <p class="q"><b>Подготовка</b></p>
+    <ol>
+      <li>Выберите маршрут длиной 150–200 м с 3–4 заметными объектами: дом, дерево, столб, колодец.</li>
+      <li>По карте или на глаз определите азимут от старта до каждого объекта.</li>
+    </ol>
+    <p class="q"><b>Полевое исследование</b></p>
+    <ol>
+      <li>Установите на шкале компаса нужный азимут. Поверните корпус так, чтобы северный конец стрелки совпал с отметкой 0°, и идите по направлению стрелки-указателя.</li>
+      <li>Через каждые 20–30 шагов сверяйтесь с компасом и поправляйте направление.</li>
+      <li>Отметьте, какой объект встретился на пути и насколько точно вы вышли к цели.</li>
+      <li>На обратном пути пройдите тем же маршрутом по обратному азимуту (прибавьте или вычтите 180°).</li>
+    </ol>
+    <p class="q"><b>Итог.</b> Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>Объект</th><th>Азимут</th><th>Расстояние, шагов</th><th>Что встретилось по пути</th></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <textarea></textarea>
+  </div>
+
+  <div class="task">
+    <h3>Практическая работа 3. Описание маршрута с помощью условных знаков</h3>
+    <p class="q"><b>Цель:</b> научиться читать условные знаки плана местности и описывать маршрут с их помощью.</p>
+    <p class="q"><b>Подготовка</b></p>
+    <ol>
+      <li>Выберите маршрут длиной 300–500 м, например от школы до ориентира.</li>
+      <li>Повторите группы условных знаков: линейные, площадные, внемасштабные и пояснительные.</li>
+    </ol>
+    <p class="q"><b>Полевое исследование</b></p>
+    <ol>
+      <li>Пройдите маршрут и записывайте в блокнот все встречающиеся объекты: дорогу, тропу, лес, овраг, строение, колодец.</li>
+      <li>Для каждого объекта определите, какой условный знак его обозначит на плане.</li>
+      <li>Нарисуйте схематический план маршрута, используя условные знаки.</li>
+      <li>Опишите маршрут: начало, направление движения, расстояние между объектами и ориентиры.</li>
+    </ol>
+    <p class="q"><b>Итог.</b> Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>Объект на местности</th><th>Условный знак</th><th>Группа знака</th></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <p class="q">Опишите маршрут в 5–7 предложениях, используя условные знаки и направления.</p>
+    <textarea></textarea>
+  </div>
+
+  <div class="task">
+    <h3>Практическая работа 4. Экскурсия в мир камней</h3>
+    <p class="q"><b>Цель:</b> научиться узнавать горные породы в природе и определять их происхождение по внешним признакам.</p>
+    <p class="q"><b>Подготовка</b></p>
+    <ol>
+      <li>Выберите место для поиска: овраг, береговой обрыв, карьер (только с разрешения и в безопасной зоне).</li>
+      <li>Повторите признаки, по которым различают породы: цвет, блеск, твёрдость, структуру.</li>
+    </ol>
+    <p class="q"><b>Полевое исследование</b></p>
+    <ol>
+      <li>Найдите 3–5 обломков разных пород. Собирайте только камни, лежащие на земле, и ничего не откалывайте.</li>
+      <li>Для каждого образца определите цвет и блеск: металлический, матовый, стеклянный или отсутствует.</li>
+      <li>Проверьте твёрдость: остаётся ли след от ногтя, царапается ли порода стальным ножом или стеклом.</li>
+      <li>Определите структуру: кристаллическая или нет, плотная или пористая, есть ли обломки и следы организмов.</li>
+      <li>Сфотографируйте каждый образец рядом с линейкой или монетой.</li>
+    </ol>
+    <p class="q"><b>Итог.</b> Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>№ образца</th><th>Цвет и блеск</th><th>Твёрдость</th><th>Структура</th><th>Группа пород (магматическая, осадочная, метаморфическая)</th></tr>
+      <tr><td>1</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>2</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td>3</td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <p class="q">Какие породы вы нашли? Почему осадочные породы часто содержат следы организмов?</p>
+    <textarea></textarea>
+  </div>
+
+  <div class="task">
+    <h3>Практическая работа 5. Воздействие человека на рельеф</h3>
+    <p class="q"><b>Цель:</b> научиться выявлять следы хозяйственной деятельности на рельефе и оценивать, рационально ли человек использует территорию.</p>
+    <p class="q"><b>Подготовка</b></p>
+    <ol>
+      <li>Вспомните формы рельефа и виды сооружений: карьеры, насыпи, отвалы, дороги, плотины, террасы.</li>
+      <li>Выберите участок с разным использованием: поле, карьер, дорога, парк, стройка.</li>
+    </ol>
+    <p class="q"><b>Полевое исследование</b></p>
+    <ol>
+      <li>Опишите рельеф участка: ровный, холмистый, с оврагами, насыпями и выемками.</li>
+      <li>Найдите 2–3 следа деятельности человека: вырубки, отвалы, колеи, дорожные насыпи, канавы.</li>
+      <li>Определите признаки эрозии: промоины, сползание грунта, оголённые корни, размытые склоны.</li>
+      <li>Оцените каждое воздействие: рациональное (террасирование, посадка деревьев, укрепление склона) или нерациональное (вытаптывание, свалки, выемки без восстановления).</li>
+      <li>Сфотографируйте каждый объект.</li>
+    </ol>
+    <p class="q"><b>Итог.</b> Заполните таблицу.</p>
+    <table class="inp">
+      <tr><th>Объект</th><th>Рациональное или нерациональное</th><th>Последствия</th><th>Что можно сделать</th></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+      <tr><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td><td><textarea style="min-height:36px"></textarea></td></tr>
+    </table>
+    <p class="q">Как, по-вашему, должны строиться взаимоотношения человека и природы в будущем?</p>
+    <textarea></textarea>
+  </div>
+
+  <div class="def"><b>Источники практических работ:</b>
+    <ul>
+      <li>Практическая работа 1 — рабочая тетрадь «География Волгоградской области. 6 класс», с. 14–15.</li>
+      <li>Практическая работа 2 — рабочая тетрадь «География Волгоградской области. 6 класс», с. 17.</li>
+      <li>Практическая работа 3 — рабочая тетрадь «География Волгоградской области. 6 класс», с. 19–20.</li>
+      <li>Практическая работа 4 — рабочая тетрадь «География Волгоградской области. 6 класс», с. 32.</li>
+      <li>Практическая работа 5 — рабочая тетрадь «География Волгоградской области. 6 класс», с. 40.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= СПРАВОЧНИК ================= -->
+<section id="ref" class="view">
+  <h1>Справочник</h1>
+  
+  <div class="toc">
+    <a onclick="openRef('ref-position')">→ Положение Волгоградской области</a>
+    <a onclick="openRef('ref-coords')">→ Координаты: широта и долгота</a>
+    <a onclick="openRef('ref-minutes')">→ Минуты и секунды</a>
+    <a onclick="openRef('ref-degree')">→ Длина градуса долготы</a>
+    <a onclick="openRef('ref-dist')">→ Расстояние по прямой</a>
+    <a onclick="openRef('ref-relief-basic')">→ Понятия рельефа и высоты</a>
+    <a onclick="openRef('ref-forms')">→ Формы рельефа</a>
+    <a onclick="openRef('ref-sand')">→ Пески и эоловые процессы</a>
+    <a onclick="openRef('ref-rivers')">→ Реки: исток, устье, приток, водораздел</a>
+    <a onclick="openRef('ref-basins')">→ Речные и морские бассейны</a>
+    <a onclick="openRef('ref-canal')">→ Канал, водохранилище, шлюз</a>
+    <a onclick="openRef('ref-elton')">→ Бессточные солёные озёра и Эльтон</a>
+  </div>
+
+  <div class="card" id="ref-position">
+    <h3>Положение Волгоградской области</h3>
+    <p>Область расположена в юго-восточной части Европейской России, в Нижнем Поволжье. Её территория простирается с севера на юг примерно от 47° до 51° с. ш. и с запада на восток примерно от 40° до 48° в. д. Точные границы сверяйте с градусной сеткой на карте.</p>
+    <div class="def">Широта — угловое расстояние от экватора к северу или югу. Долгота — угловое расстояние от начального меридиана к востоку или западу.</div>
+  </div>
+
+  <div class="card" id="ref-coords">
+    <h3>Координаты: широта и долгота</h3>
+    <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="150" cy="110" r="95" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+      <ellipse cx="150" cy="110" rx="95" ry="30" fill="none" stroke="#81c784" stroke-width="1.5"/>
+      <ellipse cx="150" cy="110" rx="40" ry="95" fill="none" stroke="#81c784" stroke-width="1.5"/>
+      <line x1="55" y1="110" x2="245" y2="110" stroke="#1b5e20" stroke-width="2"/>
+      <text x="200" y="104" font-size="11" fill="#1b5e20">экватор 0°</text>
+      <path d="M150 15 Q 175 110 150 205" fill="none" stroke="#1b5e20" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="160" y="22" font-size="11" fill="#1b5e20">начальный меридиан 0°</text>
+      <circle cx="200" cy="70" r="5" fill="#c62828"/>
+      <text x="210" y="66" font-size="12" fill="#c62828">точка</text>
+      <line x1="200" y1="70" x2="200" y2="110" stroke="#c62828" stroke-dasharray="3 3"/>
+      <text x="206" y="98" font-size="11" fill="#c62828">широта</text>
+    </svg>
+    <p class="cap">Широта отсчитывается от экватора (0°) до полюсов (90°). Долгота отсчитывается от начального меридиана до 180° к востоку или западу.</p>
+    <p>Записи: 48°43′ с. ш. — 48 градусов 43 минуты северной широты; 44°30′ в. д. — 44 градуса 30 минут восточной долготы.</p>
+    <p><b>Два способа работы в практикуме:</b> от объекта к координатам (по градусной сетке и координатам курсора в правом нижнем углу) и от координат к объекту (по заданным значениям вы ищете точку на карте).</p>
+  </div>
+
+  <div class="card" id="ref-minutes">
+    <h3>Минуты и секунды</h3>
+    <div class="formula">1° = 60′ (минут) · 1′ = 60″ (секунд)</div>
+    <p>Чтобы перевести минуты в десятичную долю градуса, разделите их на 60: 43′ = 43 / 60 ≈ 0,72°. Например, 48°43′ ≈ 48,72°.</p>
+    <p>Секунды используются для более точных координат: 1″ ≈ 30 м по широте.</p>
+  </div>
+
+  <div class="card" id="ref-degree">
+    <h3>Длина градуса долготы</h3>
+    <svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1b5e20">
+      <rect x="30" y="20" width="110" height="18" fill="#43a047"/><text x="146" y="33">0° — 111 км</text>
+      <rect x="30" y="48" width="96" height="18" fill="#43a047"/><text x="132" y="61">30° — 96 км</text>
+      <rect x="30" y="76" width="74" height="18" fill="#2e7d32"/><text x="110" y="89">48,7° (Волгоград) — 73 км</text>
+      <rect x="30" y="104" width="56" height="18" fill="#2e7d32"/><text x="92" y="117">60° — 56 км</text>
+      <rect x="30" y="132" width="38" height="18" fill="#1b5e20"/><text x="74" y="145">70° — 38 км</text>
+    </svg>
+    <p class="cap">Длина одного градуса долготы убывает к полюсам. Значения приблизительные.</p>
+    <div class="formula">L = 111 × cos φ</div>
+    <p>где L — длина 1° долготы в километрах, φ — широта места, cos φ — косинус широты.</p>
+    <p><b>Пример для Волгограда (φ ≈ 48,7°):</b> cos 48,7° ≈ 0,66, L ≈ 111 × 0,66 ≈ 73 км.</p>
+  </div>
+
+  <div class="card" id="ref-dist">
+    <h3>Расстояние по прямой между двумя точками</h3>
+    <svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" font-size="12" fill="#1b5e20">
+      <path d="M50 140 L250 140 L250 40 Z" fill="none" stroke="#2e7d32" stroke-width="2"/>
+      <text x="90" y="158">разница долгот → км</text>
+      <text x="256" y="95">разница широт</text>
+      <text x="100" y="80" fill="#c62828">расстояние</text>
+      <line x1="50" y1="140" x2="250" y2="40" stroke="#c62828" stroke-width="2.5"/>
+      <circle cx="50" cy="140" r="4" fill="#1b5e20"/><circle cx="250" cy="40" r="4" fill="#1b5e20"/>
+    </svg>
+    <p class="cap">Катеты — разница широт и разница долгот в километрах, гипотенуза — расстояние.</p>
+    <ol>
+      <li>Разница широт (°) × 111 = километры по широте.</li>
+      <li>Разница долгот (°) × 111 × cos φ = километры по долготе (φ — средняя широта).</li>
+      <li>Расстояние = √(километры по широте² + километры по долготе²).</li>
+    </ol>
+    <p><b>Пример (Волгоград — Михайловка):</b> разница широт ≈ 1,35° → 150 км; разница долгот ≈ 1,29°, cos 49,4° ≈ 0,65 → ≈ 93 км; расстояние ≈ 176 км.</p>
+  </div>
+
+  <div class="card" id="ref-relief-basic">
+    <h3>Понятия рельефа и высоты</h3>
+    <div class="def"><b>Абсолютная высота</b> — высота точки над уровнем моря.</div>
+    <div class="def"><b>Относительная высота</b> — превышение одной точки над другой.</div>
+    <div class="def"><b>Возвышенность</b> — участок суши, поднятый над окружающей местностью.</div>
+    <div class="def"><b>Низменность</b> — участок суши с пониженной поверхностью; может лежать ниже уровня моря.</div>
+    <div class="def"><b>Равнина</b> — участок с небольшими перепадами высот.</div>
+    <div class="def"><b>Речная долина</b> — понижение, по которому течёт река, с её склонами и поймой.</div>
+    <div class="def"><b>Овраг</b> — глубокая форма с крутыми склонами, образованная водой. <b>Балка</b> — овраг с пологими склонами.</div>
+    
+  </div>
+
+  <div class="card" id="ref-forms">
+    <h3>Формы рельефа: схема</h3>
+    <svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1b5e20">
+      <path d="M10 120 L70 60 L110 100 L160 40 L210 110 L260 90 L310 120 L310 170 L10 170 Z" fill="#a5d6a7" stroke="#2e7d32"/>
+      <text x="130" y="30">возвышенность</text>
+      <path d="M10 100 L60 98 L110 102 L160 99 L210 101 L260 100 L310 100 L310 170 L10 170 Z" fill="#c8e6c9" stroke="#2e7d32" opacity=".0"/>
+      <path d="M10 130 L80 150 L150 160 L220 150 L310 130 L310 170 L10 170 Z" fill="#dcedc8" stroke="#2e7d32"/>
+      <text x="200" y="178">низменность</text>
+      <path d="M240 120 L255 150 L270 120" fill="none" stroke="#1565c0" stroke-width="3"/>
+      <text x="236" y="112" fill="#1565c0">долина</text>
+    </svg>
+    <p class="cap">Схема профиля: возвышенность, речная долина и низменность.</p>
+    <p><b>Донско-Медведицкая возвышенность</b> расположена в северо-западной части области. Её протяжённость и направление определяйте по слою «Рельеф».</p>
+  </div>
+
+  <div class="card" id="ref-sand">
+    <h3>Пески и эоловые процессы</h3>
+    <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#7a5a00">
+      <path d="M10 100 Q 60 60 110 100 T 210 100 T 310 100 L310 120 L10 120 Z" fill="#f5deb3" stroke="#b8860b"/>
+      <path d="M10 80 Q 60 40 110 80 T 210 80 T 310 80" fill="none" stroke="#b8860b" stroke-dasharray="4 3"/>
+      <path d="M20 30 L70 30" stroke="#1565c0" stroke-width="2"/>
+      <text x="22" y="20" fill="#1565c0">ветер</text>
+      <text x="220" y="120">гряды</text>
+    </svg>
+    <div class="def"><b>Эоловые процессы</b> — работа ветра: перенос, выдувание и отложение песка.</div>
+    <p>Ветер переносит песок и формирует гряды и дюны. Пески закрепляются растениями: их корни связывают песок, а под пологом леса условия становятся мягче. Посадки сосен использовались для закрепления песков.</p>
+  </div>
+
+  <div class="card" id="ref-rivers">
+    <h3>Реки: исток, устье, приток, водораздел</h3>
+    <svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1b5e20">
+      <path d="M40 30 Q 90 60 120 100 T 220 150 T 290 160" fill="none" stroke="#1e88e5" stroke-width="5"/>
+      <path d="M150 20 Q 180 50 200 110" fill="none" stroke="#42a5f5" stroke-width="3"/>
+      <line x1="10" y1="20" x2="310" y2="20" stroke="#8d6e63" stroke-dasharray="4 3"/>
+      <text x="200" y="14" fill="#8d6e63">водораздел</text>
+      <circle cx="40" cy="30" r="4" fill="#c62828"/><text x="48" y="28">исток</text>
+      <circle cx="290" cy="160" r="4" fill="#c62828"/><text x="230" y="168">устье</text>
+      <text x="206" y="112" fill="#1565c0">приток</text>
+    </svg>
+    <p class="cap">Исток — начало реки. Устье — место впадения в другой водоём. Приток — река, впадающая в более крупную. Водораздел — линия, разделяющая бассейны рек.</p>
+    <div class="def"><b>Русло</b> — углубление, по которому течёт река. <b>Речная система</b> — река вместе со всеми притоками. <b>Бассейн реки</b> — территория, с которой река собирает воду.</div>
+  </div>
+
+  <div class="card" id="ref-basins">
+    <h3>Речные и морские бассейны</h3>
+    <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" font-size="12" fill="#1b5e20">
+      <rect x="10" y="20" width="140" height="110" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+      <text x="30" y="45">Каспийский бассейн</text>
+      <text x="30" y="65" font-size="11">Волга, Ахтуба, Иловля</text>
+      <rect x="170" y="20" width="140" height="110" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+      <text x="190" y="45">Азовский бассейн</text>
+      <text x="190" y="65" font-size="11">Дон, Хопёр, Медведица</text>
+      <line x1="160" y1="10" x2="160" y2="140" stroke="#8d6e63" stroke-dasharray="4 3"/>
+      <text x="120" y="145" font-size="11" fill="#8d6e63">водораздел</text>
+    </svg>
+    <p class="cap">Бассейн — территория, стекающая в одно море. Бассейны разделяет водораздел.</p>
+    <p>Реки области относятся к разным морским бассейнам, потому что территорию пересекает водораздел между Волжским (Каспийским) и Донским (Азовским) бассейнами.</p>
+  </div>
+
+  <div class="card" id="ref-canal">
+    <h3>Канал, водохранилище, шлюз</h3>
+    <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1b5e20">
+      <rect x="20" y="40" width="100" height="90" fill="#bbdefb" stroke="#1565c0"/>
+      <rect x="200" y="40" width="100" height="90" fill="#bbdefb" stroke="#1565c0"/>
+      <rect x="120" y="100" width="80" height="30" fill="#81d4fa" stroke="#0277bd"/>
+      <line x1="120" y1="40" x2="120" y2="100" stroke="#5d4037" stroke-width="4"/>
+      <line x1="200" y1="40" x2="200" y2="100" stroke="#5d4037" stroke-width="4"/>
+      <text x="124" y="28">шлюзовая камера</text>
+      <text x="22" y="150">верхний уровень</text>
+      <text x="200" y="150">нижний уровень</text>
+    </svg>
+    <p class="cap">Шлюз: судно входит в камеру, ворота закрываются, уровень воды меняется, и судно перемещается на другой уровень.</p>
+    <div class="def"><b>Водохранилище</b> — искусственный водоём, созданный плотиной. Волгоградское водохранилище — на Волге, Цимлянское — на Дону.</div>
+    <p><b>Волго-Донской канал</b> соединяет Волгу и Дон и позволяет судам выходить из Каспийского бассейна в Азовский. На нём несколько шлюзов, так как уровни рек различаются. Водохранилища затопили значительные территории, изменили русла и условия судоходства.</p>
+  </div>
+
+  <div class="card" id="ref-elton">
+    <h3>Бессточные солёные озёра и Эльтон</h3>
+    <div class="def"><b>Бессточное озеро</b> — озеро без постоянного поверхностного стока. Вода уходит испарением и просачиванием, поэтому соли накапливаются.</div>
+    <div class="def"><b>Минерализация</b> — содержание растворённых солей. <b>Рапа</b> — очень солёная вода озера.</div>
+    <p>Эльтон — солёное бессточное мелководное озеро на юго-востоке области, в Прикаспийской низменности. Его используют для лечения: в лечебных грязях и рапе. Природный комплекс охраняется.</p>
+    
+  </div>
+</section>
+
+  </div>
+</aside>
+
+<div id="materialEditor" role="dialog" aria-modal="true" aria-label="Редактор учебных материалов">
+  <div class="editor-box">
+    <header class="editor-head">
+      <h2>Редактор видео и автопроверки</h2>
+      <button class="btn" type="button" onclick="saveMaterialEditor()">Сохранить</button>
+      <button class="editor-close" type="button" onclick="closeMaterialEditor()">Закрыть</button>
+    </header>
+    <div class="editor-body">
+      <p class="editor-note">Здесь можно добавить ссылку на видео к каждому заданию и настроить автопроверку развёрнутых ответов. Для каждой допустимой версии ответа укажите слова через знак «+», а варианты разделяйте вертикальной чертой «|». Например: <i>испарение+соли|бессточное+испарение</i>.</p>
+      <div id="editorFields"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePanel(){
+  const panel=document.getElementById('panel');
+  const open=panel.classList.toggle('open');
+  panel.classList.remove('collapsed');
+  panel.setAttribute('aria-hidden',String(!open));
+  if(!open) document.querySelectorAll('#rail .rail-tab').forEach(t=>t.setAttribute('aria-pressed','false'));
+}
+function showTab(id){
+  const panel=document.getElementById('panel');
+  const wasOpen=panel.classList.contains('open');
+  const current=document.querySelector('.view.active');
+  if(wasOpen && current && current.id===id){togglePanel();return;}
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.querySelectorAll('#rail .rail-tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tab===id)));
+  panel.classList.add('open'); panel.classList.remove('collapsed'); panel.setAttribute('aria-hidden','false');
+  document.querySelector('.views').scrollTop=0;
+}
+function openRef(id){
+  showTab('ref');
+  const el=document.getElementById(id); if(!el) return;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+function norm(s){ return s.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim(); }
+function fieldResult(el){
+  const v=(el.value||'').trim(); if(!v) return null;
+  const type=el.dataset.type;
+  if(type==='coord'){
+    const n=v.match(/\d+(?:[.,]\d+)?/g); if(!n) return false;
+    const val=parseFloat(n[0].replace(',','.'))+(n[1]?parseFloat(n[1])/60:0);
+    return Math.abs(val-parseFloat(el.dataset.target))<=parseFloat(el.dataset.tol);
+  }
+  if(type==='num'){
+    const n=parseFloat(v.replace(',','.')); if(isNaN(n)) return false;
+    return n>=parseFloat(el.dataset.min) && n<=parseFloat(el.dataset.max);
+  }
+  if(type==='text'){
+    const t=norm(v);
+    return el.dataset.keys.split('|').some(k=>k.split('+').every(p=>t.includes(p)));
+  }
+  if(type==='list'){
+    const items=v.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);
+    return items.length>=parseInt(el.dataset.minItems||'1');
+  }
+  if(type==='open'){
+    const variants=(openRules[el.dataset.openId]||'').split('|').map(s=>s.trim()).filter(Boolean);
+    if(!variants.length) return null;
+    const t=norm(v);
+    return variants.some(variant=>variant.split('+').map(s=>norm(s)).filter(Boolean).every(word=>t.includes(word)));
+  }
+  return null;
+}
+function checkTask(btn){
+  const task=btn.closest('.task');
+  let ok=0,total=0;
+  task.querySelectorAll('input[data-type], textarea[data-type], select[data-type="choice"]').forEach(el=>{
+    if(el.type==='radio') return;
+    el.classList.remove('ok','bad');
+    let r=null;
+    if(el.dataset.type==='choice'){
+      if(!el.value) return;
+      r=(el.selectedIndex-1)===parseInt(el.dataset.correct);
+    } else r=fieldResult(el);
+    if(r===null) return;
+    total++; el.classList.add(r?'ok':'bad'); if(r) ok++;
+  });
+  const groups={};
+  task.querySelectorAll('input[type=radio]').forEach(r=>{(groups[r.name]=groups[r.name]||[]).push(r);});
+  Object.values(groups).forEach(list=>{
+    const checked=list.find(r=>r.checked); if(!checked) return;
+    total++; if(checked.value===list[0].dataset.correct) ok++;
+  });
+  const score=btn.parentElement.querySelector('.score');
+  if(total===0){score.textContent='Заполните поля';score.className='score';return;}
+  score.textContent=`верно ${ok} из ${total}`+(ok===total?' ✓':'');
+  score.className='score '+(ok===total?'ok':'bad');
+}
+
+/* ==========================================================
+   СКРЫТЫЙ РЕДАКТОР: видео и допустимые варианты открытых ответов
+   Открывается тройным нажатием на заголовок выдвижной панели.
+   ========================================================== */
+const DEFAULT_OPEN_RULES=[
+  'автодорог+река|маршрут+объезд|дорог+рельеф',
+  'контур+границ|форма+границ|прямоугольник+приближ',
+  'вода+ветер|река+ветер|выветриван+эроз',
+  'равнин+возвышен+низмен|возвышен+долин+низмен',
+  'река+ветер|эроз+ветер|песк+растител',
+  'возвышен+рельеф|понижен+рельеф|рельеф+строитель',
+  'песк+гряд+ветер|голубин+песк+район',
+  'сосн+песк+закреп|лесонасажден+песк',
+  'исток+возвышен|высот+сток',
+  'водораздел+бассейн|волг+дон+бассейн',
+  'волг+дон+транспорт|шлюз+транспорт',
+  'шлюз+камера+уров|ворота+вода+уров',
+  'водохранилищ+затоплен|русло+судоход',
+  'положитель+отрицатель|энергия+затоплен',
+  'котловин+бессточ+сток|берег+мелковод',
+  'бессточ+испарен+соль|испарен+соль+подземн',
+  'рапа+гряз|турист+охраня'
+];
+const EDITOR_STORAGE='volgograd-practicum-materials-v1';
+let materialData={videos:{},rules:{}};
+let openRules={};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeVideoUrl(raw){
+  try{const u=new URL(String(raw).trim());return /^https?:$/.test(u.protocol)?u.href:'';}catch(e){return '';}
+}
+function loadMaterialData(){
+  try{const saved=JSON.parse(localStorage.getItem(EDITOR_STORAGE)||'{}');
+    materialData={videos:saved.videos||{},rules:saved.rules||{}};
+  }catch(e){materialData={videos:{},rules:{}};}
+}
+function renderVideoLinks(){
+  document.querySelectorAll('.video-link').forEach(el=>el.remove());
+  document.querySelectorAll('.task[data-task-id]').forEach(task=>{
+    const url=safeVideoUrl(materialData.videos[task.dataset.taskId]); if(!url)return;
+    const a=document.createElement('a'); a.className='video-link'; a.href=url; a.target='_blank'; a.rel='noopener';
+    a.textContent='Видеоматериал к заданию';
+    const title=task.querySelector('h3'); if(title)title.insertAdjacentElement('afterend',a);
+  });
+}
+function initMaterials(){
+  document.querySelectorAll('.badge,.todo').forEach(el=>el.remove());
+  loadMaterialData(); let taskNo=0,openNo=0;
+  ['t1','t2','t3','t4'].forEach(sectionId=>{
+    document.querySelectorAll('#'+sectionId+' .task').forEach((task,index)=>{
+      const taskId=sectionId+'-task-'+(index+1); task.dataset.taskId=taskId; taskNo++;
+      task.querySelectorAll('.open textarea').forEach(area=>{
+        const openId=taskId+'-open-'+(++openNo); area.dataset.type='open'; area.dataset.openId=openId;
+        openRules[openId]=materialData.rules[openId]||DEFAULT_OPEN_RULES[openNo-1]||'';
+      });
+      if(task.querySelector('textarea[data-type="open"]')&&!task.querySelector('.btn[onclick*="checkTask"]')){
+        const row=document.createElement('div'); row.className='row';
+        row.innerHTML='<button class="btn" type="button" onclick="checkTask(this)">Проверить ответ</button><span class="score"></span>';
+        task.appendChild(row);
+      }
+    });
+  });
+  renderVideoLinks();
+}
+function openMaterialEditor(){
+  const fields=document.getElementById('editorFields'); let html='';
+  document.querySelectorAll('.task[data-task-id]').forEach(task=>{
+    const taskId=task.dataset.taskId, title=(task.querySelector('h3')||{}).textContent||'Задание';
+    const open=task.querySelectorAll('textarea[data-type="open"]');
+    html+='<section class="editor-group"><h3>'+esc(title.trim())+'</h3>'+
+      '<label>Ссылка на видео<input type="url" data-video="'+esc(taskId)+'" value="'+esc(materialData.videos[taskId]||'')+'" placeholder="https://…"></label>';
+    open.forEach((area,i)=>{const id=area.dataset.openId;
+      html+='<label>Варианты для автопроверки открытого ответа '+(i+1)+'<textarea data-rule="'+esc(id)+'" placeholder="слово+слово|другой+вариант">'+esc(openRules[id]||'')+'</textarea></label>';
+    });
+    html+='</section>';
+  });
+  fields.innerHTML=html; document.getElementById('materialEditor').classList.add('open');
+}
+function closeMaterialEditor(){document.getElementById('materialEditor').classList.remove('open');}
+function saveMaterialEditor(){
+  const videos={},rules={};
+  document.querySelectorAll('[data-video]').forEach(el=>{const url=safeVideoUrl(el.value);if(url)videos[el.dataset.video]=url;});
+  document.querySelectorAll('[data-rule]').forEach(el=>{const value=el.value.trim();if(value)rules[el.dataset.rule]=value;});
+  materialData={videos,rules}; openRules={...openRules,...rules};
+  try{localStorage.setItem(EDITOR_STORAGE,JSON.stringify(materialData));}catch(e){}
+  renderVideoLinks(); closeMaterialEditor();
+}
+let refTaps=[];
+function onRefTap(){
+  const now=Date.now(); refTaps=refTaps.filter(t=>now-t<800); refTaps.push(now);
+  if(refTaps.length===1){showTab('ref');return;}
+  if(refTaps.length>=3){refTaps=[];openMaterialEditor();}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMaterialEditor();});
+initMaterials();
+</script>
+</body>
+</html>
